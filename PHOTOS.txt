@@ -1,0 +1,42 @@
+KUNDAN TYRE: WHERE TO PUT PHOTOS
+
+Copy each photo into the folder shown and give it the name shown.
+Endings .jpg .jpeg .png .webp all work (capitals such as .JPG too).
+Folder and file names must be lowercase. No spaces.
+Only use your own photos, or pictures your brand distributor has given you permission to use.
+
+LOGO   images/logo.png
+HERO   images/hero.jpg   (wide workshop or car photo)
+SHARE  images/share.jpg  (used when the link is shared; must be .jpg)
+ABOUT  images/about/shop.jpg
+
+BRAND LOGOS
+  images/brands/continental.png
+  images/brands/jk-tyre.png
+  images/brands/bridgestone.png
+
+BRANCH PHOTOS
+  images/branches/kanke.jpg
+  images/branches/jail.jpg
+
+SERVICE PHOTOS
+  images/services/tyres.jpg
+  images/services/alignment.jpg
+  images/services/road-force.jpg
+  images/services/balancing.jpg
+  images/services/fitting.jpg
+  images/services/nitrogen.jpg
+  images/services/rotation.jpg
+  images/services/puncture.jpg
+
+TYRE PHOTOS (tyre, and optional tread close-up)
+  images/products/comfortcontact-cc6.jpg   images/products/comfortcontact-cc6-tread.jpg
+  images/products/ultracontact-uc6.jpg   images/products/ultracontact-uc6-tread.jpg
+  images/products/crosscontact-ht.jpg   images/products/crosscontact-ht-tread.jpg
+  images/products/crosscontact-ax6.jpg   images/products/crosscontact-ax6-tread.jpg
+  images/products/conticontact-at2.jpg   images/products/conticontact-at2-tread.jpg
+  images/products/premiumcontact-6.jpg   images/products/premiumcontact-6-tread.jpg
+
+GALLERY: any photos, any file names, in images/gallery/ . All of them are shown, no categories.
+  Then run:  python3 make-gallery.py   (Cloudflare Pages runs it for you if the build command is set; see README.md)
+  Or just name them 1.jpg, 2.jpg, 3.jpg ... and skip the step.
