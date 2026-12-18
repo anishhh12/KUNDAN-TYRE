@@ -3,7 +3,7 @@ const C=window.CONFIG||{}, K=window.KT;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 const wa=m=>'https://wa.me/91'+K.phones[0]+'?text='+encodeURIComponent(m);
-const EXT=['jpg','jpeg','png','webp','JPG','JPEG','PNG'];
+const EXT=['jpg','jpeg','png','webp','svg','JPG','JPEG','PNG','WEBP','SVG'];
 const isLocal=['localhost','127.0.0.1',''].includes(location.hostname);
 // Find images/<path>.<any supported ending>
 function probe(path){return new Promise(res=>{let i=0;const next=()=>{if(i>=EXT.length)return res(null);const src=`images/${path}.${EXT[i++]}`,im=new Image();im.onload=()=>res(src);im.onerror=next;im.src=src};next()})}
@@ -16,10 +16,10 @@ async function remote(table,order){
   try{const r=await fetch(`${C.supabaseUrl}/rest/v1/${table}?select=*&published=is.true${order?'&order='+order:''}&limit=2000`,{headers:{apikey:C.supabaseAnonKey,Authorization:'Bearer '+C.supabaseAnonKey}});
     if(!r.ok)return null;const d=await r.json();return d.length?d:null}catch{return null}
 }
-window.APP={esc,wa,ph,hydrate,remote,safeUrl};
+window.APP={esc,wa,ph,hydrate,remote,safeUrl,probe,get renderProducts(){return renderProducts},get productList(){return productList},reveal:()=>reveal(),fmtSz:z=>String(z).replace(/R(\d)/,' R$1')};
 
 document.querySelector('.burger').onclick=e=>{const o=document.querySelector('nav').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
-probe('logo').then(src=>{if(src)document.querySelectorAll('[data-logo]').forEach(a=>a.innerHTML=`<img src="${src}" alt="Kundan Tyre">`)});
+probe('logo').then(src=>{if(src)document.querySelectorAll('[data-logo]').forEach(a=>{if(a.querySelector('.logoimg'))return;const i=new Image();i.src=src;i.alt='';i.className='logoimg';i.decoding='async';a.prepend(i)})});
 const bg=document.querySelector('[data-bg]');if(bg)probe(bg.dataset.bg).then(s=>{if(s)bg.style.backgroundImage=`url("${s}")`});
 
 const D=K.details||{},SD=K.serviceDetails||{};
@@ -32,39 +32,83 @@ function popup(){
   document.body.append(pop);return pop;
 }
 function openPop(html,hash){const p=popup();p.innerHTML='<button class="x" aria-label="Close">&times;</button>'+html;hydrate(p);
-  p.querySelectorAll('.tread .ph[data-tread]').forEach(d=>probe(d.dataset.tread).then(s=>{if(s)setImg(d,s)}));
+  p.querySelectorAll('.tread [data-tread]').forEach(d=>probe(d.dataset.tread).then(s=>{if(s){d.classList.add('has');setImg(d,s)}}));
   if(!p.open)p.showModal();p.scrollTop=0;document.body.classList.add('lock');if(hash)history.replaceState(null,'',hash)}
 const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
 function sizeList(p){return p.sizes||(window.FIT&&p.code?[...new Set(FIT.sizes.filter(s=>s.pattern===p.code).map(s=>s.size))].join(', '):'')}
 const chipsOf=t=>t?`<div class="chips">${t.split(/,\s*/).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
-function productPop(p,sizes){
-  const d=D[p.slug]||{},rims=[...new Set((sizes||'').match(/R(\d\d)/g)||[])].map(x=>+x.slice(1)).sort((x,y)=>x-y);
-  const msg=`Hello Kundan Tyre, I am interested in ${p.brand} ${p.name}. Please share availability and details.`;
-  openPop(`<div class="hd">${ph('products/'+p.slug,p.brand+' '+p.name,p.image_url)}<div class="tx"><span class="tag">${esc(p.category)}</span><h2>${esc(p.name)}</h2><p class="tagline">${esc(d.tagline||p.description)}</p><p>${esc(p.description)}</p>
-   <div class="cta"><a class="btn" target="_blank" rel="noopener" href="${esc(wa(msg))}">Enquire on WhatsApp</a><a class="btn ghost" href="tel:+91${K.phones[0]}">Call us</a></div></div></div>
-  <div class="bd"><div><h4>Why choose this tyre</h4><ul>${li(d.why||K.generic.why)}</ul></div>
-   <div class="tread">${p.tread_url?ph('products/'+p.slug+'-tread',p.name+' tread pattern',p.tread_url):`<div class="ph" data-tread="products/${esc(p.slug)}-tread" data-alt="${esc(p.name)} tread pattern"></div>`}<div><h4>Tread pattern</h4><p>${esc(d.tread||'Ask us about the tread design and what it means for grip, noise and wear.')}</p></div></div>
-   <div class="cols2"><div><h4>Best suited for</h4><ul>${li(d.bestFor||[p.category])}</ul></div>
-    <div><h4>At a glance</h4><dl class="specs"><dt>Brand</dt><dd>${esc(p.brand)}</dd><dt>Category</dt><dd>${esc(p.category)}</dd>${rims.length?`<dt>Rim sizes</dt><dd>${rims[0]===rims[rims.length-1]?rims[0]:rims[0]+' to '+rims[rims.length-1]} inch</dd>`:''}${p.specifications?`<dt>Specification</dt><dd>${esc(p.specifications)}</dd>`:''}${p.applications?`<dt>Applications</dt><dd>${esc(p.applications)}</dd>`:''}</dl></div></div>
-   ${sizes?`<div><h4>Available sizes</h4>${chipsOf(sizes)}<p class="note">Sizes come from our fitment reference and are not a live stock list. Message us to confirm availability.</p></div>`:''}
-  </div>`,'#tyre='+p.slug);
+const fmtSz=z=>String(z).replace(/R(\d)/,' R$1');
+function sizeObjs(p){
+  if(window.FIT&&p.code){const seen=new Set();return FIT.sizes.filter(s=>s.pattern===p.code&&!seen.has(s.size)&&seen.add(s.size)).map(s=>({size:s.size,load:s.load,oe:s.oe,rim:s.rim}))}
+  return String(p.sizes||'').split(/,\s*/).filter(Boolean).map(z=>({size:z}));
 }
+// Compatible vehicles for a size, from the existing fitment catalogue (FIT.vehicles)
+function vehiclesFor(size){
+  const m=new Map();
+  ((window.FIT&&FIT.vehicles)||[]).filter(v=>v.size===size).forEach(v=>{
+    const k=v.make+' '+v.model;let g=m.get(k);if(!g){g={name:k,vars:new Set(),types:new Set()};m.set(k,g)}
+    g.types.add(v.type);const vr=(v.variant||'').trim();
+    if(vr&&!/^as listed$/i.test(vr)&&vr.toLowerCase()!==v.make.toLowerCase()&&vr!=='VW')g.vars.add(vr);
+  });
+  return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name));
+}
+function treadSVG(p){
+  const t=(p.name+' '+p.category).toLowerCase(),at=/a\/t|all-terrain|ax6/.test(t);
+  let s='<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#15181c"/>';
+  if(at){for(let r=0;r<7;r++)for(let x=-1;x<7;x++){const o=r%2?32:0;s+=`<rect x="${x*64+o}" y="${r*46-6}" width="48" height="34" rx="6" fill="#2f353d" stroke="#454d58"/>`}}
+  else{for(let i=0;i<5;i++){const x=i*83.5;s+=`<rect x="${x}" y="0" width="66" height="300" rx="4" fill="#2f353d"/>`;for(let y=14;y<300;y+=24)s+=`<path d="M${x+4} ${y+10}l58-12" stroke="#15181c" stroke-width="2.2"/>`}}
+  return s+'<rect width="400" height="300" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs></svg>';
+}
+function sizePanel(p,so){
+  const vs=vehiclesFor(so.size),pre=`Hello Kundan Tyre, I am interested in ${p.brand} ${p.name} \u2192 ${fmtSz(so.size)}`,end='. Please share availability and price.';
+  const rows=vs.map(v=>{const oe=v.types.has('OE'),up=v.types.has('Upsize'),tag=oe?(up?'Factory fit and upsize':'Factory fit'):'Upsize option';
+    return `<div class="vr" data-n="${esc(v.name.toLowerCase())}"><div><b>${esc(v.name)}<span class="vtag${oe?'':' up'}">${tag}</span></b>${v.vars.size?`<small>${esc([...v.vars].join(', '))}</small>`:''}</div><a class="btn" target="_blank" rel="noopener" href="${esc(wa(pre+' \u2192 '+v.name+end))}">WhatsApp</a></div>`}).join('');
+  return `<div class="szin"><h5>${esc(fmtSz(so.size))}</h5><p class="sub">${so.load?'Load and speed '+esc(so.load)+'. ':''}${vs.length?`Compatible with ${vs.length} vehicle${vs.length>1?'s':''} in our catalogue.`:'No vehicle list for this size yet.'}</p>
+  ${vs.length>8?'<input class="vsearch" type="search" placeholder="Search your vehicle" aria-label="Search vehicles">':''}
+  ${vs.length?`<div class="vl">${rows}</div>`:(so.oe?`<p class="sub">Fitment reference: ${esc(so.oe)}</p>`:'')}
+  <div class="szfoot"><a class="btn" target="_blank" rel="noopener" href="${esc(wa(pre+end))}">Enquire for ${esc(fmtSz(so.size))}</a><span class="note" style="margin:0">Not listed? Message us your vehicle and we will check.</span></div></div>`;
+}
+function productPop(p){
+  const d=D[p.slug]||{},sizes=sizeObjs(p),rims=[...new Set(sizes.map(s=>+(s.size.match(/R(\d\d)/)||[])[1]).filter(Boolean))].sort((x,y)=>x-y);
+  const msg=`Hello Kundan Tyre, I am interested in ${p.brand} ${p.name}. Please share availability and details.`;
+  const specs=[['Brand',p.brand],['Category',p.category],rims.length&&['Rim sizes',(rims[0]===rims[rims.length-1]?rims[0]:rims[0]+' to '+rims[rims.length-1])+' inch'],sizes.length&&['Sizes listed',sizes.length],p.specifications&&['Specification',p.specifications],p.applications&&['Applications',p.applications]].filter(Boolean);
+  openPop(`<div class="hd">${ph('products/'+p.slug,p.brand+' '+p.name,p.image_url,'contain')}<div class="tx"><span class="tag">${esc(p.category)}</span><h2>${esc(p.name)}</h2><p class="tagline">${esc(d.tagline||p.description)}</p>
+   <div class="specgrid">${specs.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
+   <div class="cta"><a class="btn" target="_blank" rel="noopener" href="${esc(wa(msg))}">Enquire on WhatsApp</a><a class="btn ghost" href="tel:+91${K.phones[0]}">Call us</a></div></div></div>
+  <div class="bd"><div class="tread">${p.tread_url?ph('products/'+p.slug+'-tread',p.name+' tread pattern',p.tread_url,'tv'):`<div class="ph tv" data-tread="products/${esc(p.slug)}-tread" data-alt="${esc(p.name)} tread pattern">${treadSVG(p)}<span class="cap">Illustrative pattern. Tread photo coming soon.</span></div>`}<div><h4>Tread pattern</h4><p>${esc(d.tread||'Ask us about the tread design and what it means for grip, noise and wear.')}</p></div></div>
+   ${sizes.length?`<div><h4>Available sizes</h4><p class="note" style="margin:0 0 12px">Tap a size to see compatible vehicles.</p><div class="szs">${sizes.map((s,i)=>`<button class="szb" data-i="${i}" aria-expanded="false">${esc(fmtSz(s.size))}${s.load?`<small>${esc(s.load)}</small>`:''}<i>\u25BC</i></button>`).join('')}</div><div class="szp" aria-live="polite"><div></div></div><p class="note">Sizes come from our fitment reference and are not a live stock list. Message us to confirm availability.</p></div>`:''}
+   <div class="cols2"><div><h4>Why choose this tyre</h4><ul>${li((d.why||K.generic.why).slice(0,3))}</ul></div><div><h4>Best suited for</h4><ul>${li(d.bestFor||[p.category])}</ul></div></div>
+  </div>`,'#tyre='+p.slug);
+  const pp=popup(),box=pp.querySelector('.szs'),panel=pp.querySelector('.szp');
+  if(box)box.onclick=e=>{const b=e.target.closest('.szb');if(!b)return;const was=b.getAttribute('aria-expanded')==='true';
+    box.querySelectorAll('.szb').forEach(x=>x.setAttribute('aria-expanded','false'));
+    if(was){panel.classList.remove('open');return}
+    b.setAttribute('aria-expanded','true');panel.firstElementChild.innerHTML=sizePanel(p,sizes[+b.dataset.i]);panel.classList.add('open');
+    const inp=panel.querySelector('.vsearch');if(inp)inp.oninput=()=>{const q=inp.value.toLowerCase();panel.querySelectorAll('.vr').forEach(r=>r.hidden=!r.dataset.n.includes(q))};
+    setTimeout(()=>b.scrollIntoView({block:'nearest',behavior:'smooth'}),60)};
+}
+// Render product cards into a box. brand=null shows every brand. Reused by the combined tyre discovery section.
+function renderProducts(box,brand,list){
+  const items=list.filter(p=>!brand||p.brand===brand);
+  box.onclick=null;box.onkeydown=null;
+  if(!items.length){box.innerHTML=`<p>We have not listed individual ${esc(brand||'tyre')} products online yet. Send us your size and we will reply with options.</p>`;return}
+  box.innerHTML=items.map(p=>{const sizes=sizeList(p);
+    return `<article class="card pc rv" tabindex="0" role="button" data-slug="${esc(p.slug)}" aria-label="View details of ${esc(p.name)}">${ph('products/'+p.slug,p.brand+' '+p.name,p.image_url)}<div class="pb"><span class="tag">${esc(p.category)}</span><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>
+    ${sizes?`<p class="sizes"><b>Sizes:</b> ${esc(sizes.split(/,\s*/).slice(0,6).join(', '))}${sizes.split(/,\s*/).length>6?' and more':''}</p>`:''}
+    <span class="more">View sizes &amp; details <i>&rarr;</i></span>
+    <p class="row"><a class="btn" target="_blank" rel="noopener" href="${esc(wa(`Hello Kundan Tyre, I am interested in ${p.brand} ${p.name}. Please share availability and details.`))}">Enquire on WhatsApp</a></p></div></article>`}).join('');
+  hydrate(box);
+  const open=c=>{const p=items.find(x=>x.slug===c.dataset.slug);if(p)productPop(p)};
+  box.onclick=e=>{if(e.target.closest('a'))return;const c=e.target.closest('.pc');if(c)open(c)};
+  box.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('pc')){e.preventDefault();open(e.target)}};
+  const m=location.hash.match(/^#tyre=(.+)$/);if(m){const c=box.querySelector(`[data-slug="${CSS.escape(m[1])}"]`);if(c)open(c)}
+  reveal();
+}
+const productList=async()=>await remote('products','name')||K.products;
 async function products(){
   const boxes=document.querySelectorAll('[data-products]');if(!boxes.length)return;
-  const list=await remote('products','name')||K.products;
-  boxes.forEach(box=>{const brand=box.dataset.products,items=list.filter(p=>p.brand===brand);
-    if(!items.length){box.innerHTML=`<p>We have not listed individual ${esc(brand)} products online yet. Send us your size and we will reply with options.</p>`;return}
-    box.innerHTML=items.map(p=>{const sizes=sizeList(p);
-      return `<article class="card pc rv" tabindex="0" role="button" data-slug="${esc(p.slug)}" aria-label="View details of ${esc(p.name)}">${ph('products/'+p.slug,p.brand+' '+p.name,p.image_url)}<div class="pb"><span class="tag">${esc(p.category)}</span><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>
-      ${sizes?`<p class="sizes"><b>Sizes:</b> ${esc(sizes.split(/,\s*/).slice(0,6).join(', '))}${sizes.split(/,\s*/).length>6?' and more':''}</p>`:''}
-      <span class="more">View details &amp; tread <i>&rarr;</i></span>
-      <p class="row"><a class="btn" target="_blank" rel="noopener" href="${esc(wa(`Hello Kundan Tyre, I am interested in ${p.brand} ${p.name}. Please share availability and details.`))}">Enquire on WhatsApp</a></p></div></article>`}).join('');
-    hydrate(box);
-    const open=c=>{const p=items.find(x=>x.slug===c.dataset.slug);if(p)productPop(p,sizeList(p))};
-    box.onclick=e=>{if(e.target.closest('a'))return;const c=e.target.closest('.pc');if(c)open(c)};
-    box.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('pc')){e.preventDefault();open(e.target)}};
-    const m=location.hash.match(/^#tyre=(.+)$/);if(m){const c=box.querySelector(`[data-slug="${CSS.escape(m[1])}"]`);if(c)open(c)}
-  });
+  const list=await productList();
+  boxes.forEach(box=>renderProducts(box,box.dataset.products,list));
   reveal();
 }
 function servicePop(s){
@@ -121,19 +165,19 @@ async function branchInfo(){
   const h=st?.find(x=>x.key==='business_hours');document.querySelectorAll('[data-hours]').forEach(e=>e.textContent=h?'Business hours: '+h.value:'');
   list?.forEach(b=>document.querySelectorAll(`[data-branch="${CSS.escape(b.code)}"]`).forEach(c=>{c.querySelector('h3').textContent=b.name;c.querySelector('p').textContent=b.address+(b.phone?' · '+b.phone:'')+(b.hours?' · '+b.hours:'')}));
 }
-document.querySelectorAll('form.enq').forEach(f=>f.onsubmit=async e=>{
+document.querySelectorAll('form.enq').forEach(f=>f.onsubmit=e=>{
   e.preventDefault();const d=Object.fromEntries(new FormData(f)),st=f.querySelector('.status'),btn=f.querySelector('[type=submit]');
   if(d.botcheck)return;delete d.botcheck;d.kind=f.dataset.kind;
   const text='Hello Kundan Tyre,\n'+[['Name','name'],['Phone','phone'],['Vehicle','vehicle_make'],['Model','vehicle_model'],['Tyre size','tyre_size'],['Interested in','interest'],['Message','message']].filter(([,k])=>d[k]).map(([l,k])=>l+': '+d[k]).join('\n');
-  btn.disabled=true;st.textContent='Sending…';let sent=false;
-  const post=(u,h,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json',...h},body:JSON.stringify(b)}).then(r=>r.ok).catch(()=>false);
-  const jobs=[];
-  if(C.web3formsKey)jobs.push(post('https://api.web3forms.com/submit',{Accept:'application/json'},{access_key:C.web3formsKey,subject:'Website enquiry: '+d.interest,...d}));
-  if(C.supabaseUrl&&C.supabaseAnonKey)jobs.push(post(C.supabaseUrl+'/rest/v1/enquiries',{apikey:C.supabaseAnonKey,Authorization:'Bearer '+C.supabaseAnonKey,Prefer:'return=minimal'},d));
-  if(jobs.length)sent=(await Promise.all(jobs)).some(Boolean);
-  btn.disabled=false;
-  if(sent){st.textContent='Thank you. Your enquiry has been sent and we will contact you.';f.reset()}
-  else st.innerHTML=`One more step: <a href="${esc(wa(text))}" target="_blank" rel="noopener"><b>send this enquiry on WhatsApp</b></a>. It has not been sent yet.`;
+  // Open WhatsApp straight away with the enquiry filled in (inside the click, so browsers allow it)
+  const w=window.open(wa(text),'_blank');
+  if(w)w.opener=null;else location.href=wa(text);
+  st.textContent='Opening WhatsApp with your enquiry. Just press send there.';
+  // also record the enquiry quietly if email/database is configured
+  const post=(u,h,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json',...h},body:JSON.stringify(b)}).catch(()=>{});
+  if(C.web3formsKey)post('https://api.web3forms.com/submit',{Accept:'application/json'},{access_key:C.web3formsKey,subject:'Website enquiry: '+d.interest,...d});
+  if(C.supabaseUrl&&C.supabaseAnonKey)post(C.supabaseUrl+'/rest/v1/enquiries',{apikey:C.supabaseAnonKey,Authorization:'Bearer '+C.supabaseAnonKey,Prefer:'return=minimal'},d);
+  f.reset();
 });
 
 // Scroll reveal and header shadow

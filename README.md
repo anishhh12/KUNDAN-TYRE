@@ -39,3 +39,25 @@ the form hands the message to WhatsApp for the customer to send.
 - [ ] Set up web3forms and test a form
 - [ ] Test calls, WhatsApp and both maps on a phone
 - [ ] Add the site to Google Search Console and submit sitemap.xml
+
+## Premium redesign (v2)
+- `css/v2.css` is a layer on top of `css/style.css` (graphite, white and Continental yellow; light and dark themes).
+- `js/v2.js`: theme toggle (remembered), homepage finder, logo showcase, tabs, timeline, product filters.
+- `js/guide.js`: all Tyre Guide content and tools.
+- `js/main.js`: product popup now has clickable sizes that list compatible vehicles from `js/fitments.js` and send a WhatsApp enquiry (product, size, vehicle).
+- New pages: `brands.html` (Other Brands), `tyre-guide.html`. `about.html` and `index.html` were rebuilt; the other pages keep their content with the new header, footer and styling.
+- To review before publishing: the Message from the Proprietor on `about.html` is a draft, and the timeline labels (Growth, Workshop) need confirmed years.
+
+## Modifications round (v3)
+- `css/v3.css` is the newest layer (after v2.css). `js/discover.js` is the combined "Find the right tyres" section (brand logos + search by size, vehicle, brand); it replaces the old finder.js and the separate Continental and Other Brands sections on the homepage and Tyre Finder page. `continental.html`, `brands.html`, `jk-tyre.html`, `bridgestone.html` still exist.
+- `js/anatomy.js`: 3D-style tyre cutaway (canvas, no libraries). The sidewall markings zoom lives in `js/guide.js`.
+- Brand logos: add `images/brands/continental.svg|png`, `jk-tyre`, `bridgestone`. Until then the brand name is shown. Header/footer logo: `images/logo.png` is shown beside the KUNDAN TYRE text, never instead of it.
+- About: Our Journey timeline removed; Our Team added (no photographs).
+
+### Round 2 changes
+- Hero "Find your tyre" card removed; the homepage keeps "Find the right tyres. / Brands we offer".
+- Header nav trimmed to 8 links (Home, About, Tyre Finder, Continental, Services, Tyre Guide, Gallery, Contact).
+- Tyre Finder page uses `data-mode="finder"` on the discover section: choose size or vehicle first, no brand logos or range.
+- Enquiry forms open WhatsApp directly (no confirmation step).
+- Tyre Guide: pressure tab removed, real-tread under/over visual, animated rotation, animated diagnosis symptoms.
+- Footer "Call us" includes Rahul Prajapati; About no longer shows the "since its early days" badge.

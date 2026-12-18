@@ -40,3 +40,17 @@ TYRE PHOTOS (tyre, and optional tread close-up)
 GALLERY: any photos, any file names, in images/gallery/ . All of them are shown, no categories.
   Then run:  python3 make-gallery.py   (Cloudflare Pages runs it for you if the build command is set; see README.md)
   Or just name them 1.jpg, 2.jpg, 3.jpg ... and skip the step.
+
+=== NEW IN THIS UPDATE: files the redesign is waiting for ===
+Drop these into the folders below. Every spot falls back to a clean placeholder until the file exists.
+
+images/brands/continental.svg (or .png)   official Continental logo
+images/brands/jk-tyre.svg (or .png)       official JK Tyre logo
+images/brands/bridgestone.svg (or .png)   official Bridgestone logo
+   Until then the logo tiles show the brand name as plain text.
+images/about/ashish-kundan.jpg            portrait of Ashish Kundan (4:5, face in upper half)
+images/products/<slug>.jpg                product photo, one per Continental tyre
+images/products/<slug>-tread.jpg          tread photo, one per tyre (an illustration shows until then)
+images/services/alignment.jpg, road-force.jpg, balancing.jpg, nitrogen.jpg, fitting.jpg   workshop showcase
+images/branches/kanke.jpg, jail.jpg       branch photos
+images/hero.jpg                           cinematic homepage hero background
