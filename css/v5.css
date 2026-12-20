@@ -1,0 +1,27 @@
+/* Kundan Tyre v5: newest layer, loaded after v4.css.
+   Animated service scenes, home page proprietor, pulsing Call button. */
+
+/* ---------- animated service scenes (js/anim.js) ---------- */
+.svanim{display:block;width:100%;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(#fdfeff,#e7eef7);position:relative}
+.svanim svg{display:block;width:100%;height:100%}
+.card.sv .svanim{border-bottom:3px solid var(--y)}
+.tech .svanim{align-self:center}
+.pop .hd .svanim{align-self:center;min-height:0;height:auto}
+@media(max-width:760px){.pop .hd .svanim{max-height:none}}
+
+/* ---------- home page: proprietor ---------- */
+.home-owner .pull{margin:22px 0 4px;padding:6px 0 6px 20px;border-left:4px solid var(--y);max-width:56ch}
+.home-owner .pull p{margin:0;font:600 1.25rem/1.35 var(--hf);color:var(--ink);letter-spacing:0}
+.home-owner .owner .row{margin-top:22px}
+
+/* ---------- floating Call button blinks like the WhatsApp one ---------- */
+.callfab{animation:callpulse 2.6s 3.3s infinite}
+.callfab svg{animation:callring 2.6s 3.3s infinite;transform-origin:50% 50%}
+@keyframes callpulse{0%,100%{box-shadow:0 4px 14px #0005,0 0 0 0 #ffa50099}60%{box-shadow:0 4px 14px #0005,0 0 0 14px #ffa50000}}
+@keyframes callring{0%,40%,100%{transform:rotate(0)}8%,24%{transform:rotate(-16deg)}16%,32%{transform:rotate(16deg)}}
+@media(prefers-reduced-motion:reduce){.callfab,.callfab svg,.wafab{animation:none}}
+
+/* home proprietor: keep the portrait a sensible size */
+.home-owner .owner{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+.home-owner .portrait{max-width:340px;width:100%}
+@media(max-width:860px){.home-owner .owner{grid-template-columns:1fr}.home-owner .portrait{max-width:300px}}

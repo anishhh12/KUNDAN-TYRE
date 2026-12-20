@@ -1,0 +1,68 @@
+KUNDAN TYRE: WHERE TO PUT PHOTOS
+
+Copy each photo into the folder shown and give it the name shown.
+Endings .jpg .jpeg .png .webp all work (capitals such as .JPG too).
+Folder and file names must be lowercase. No spaces.
+Only use your own photos, or pictures your brand distributor has given you permission to use.
+
+LOGO   images/logo.png
+HERO   images/hero.jpg   (wide workshop or car photo)
+SHARE  images/share.jpg  (used when the link is shared; must be .jpg)
+ABOUT  images/about/shop.jpg
+
+BRAND LOGOS
+  images/brands/continental.png
+  images/brands/jk-tyre.png
+  images/brands/bridgestone.png
+
+BRANCH PHOTOS
+  images/branches/kanke.jpg
+  images/branches/jail.jpg
+  images/branches/bit-more.jpg      (BIT More Hombai; shows "COMING SOON!!" until added)
+
+SERVICE PHOTOS
+  images/services/tyres.jpg
+  images/services/alignment.jpg
+  images/services/road-force.jpg
+  images/services/balancing.jpg
+  images/services/fitting.jpg
+  images/services/nitrogen.jpg
+  images/services/rotation.jpg
+  images/services/puncture.jpg
+
+TYRE PHOTOS (tyre, and optional tread close-up)
+  images/products/comfortcontact-cc6.jpg   images/products/comfortcontact-cc6-tread.jpg
+  images/products/ultracontact-uc6.jpg   images/products/ultracontact-uc6-tread.jpg
+  images/products/crosscontact-ht.jpg   images/products/crosscontact-ht-tread.jpg
+  images/products/crosscontact-ax6.jpg   images/products/crosscontact-ax6-tread.jpg
+  images/products/conticontact-at2.jpg   images/products/conticontact-at2-tread.jpg
+  images/products/premiumcontact-6.jpg   images/products/premiumcontact-6-tread.jpg
+
+HOME PAGE: images/home/   the 4 permanent pictures under "From the workshop" (any file names; the first 4 in name order are used).
+  They never change and are not shuffled. Put 1.jpg, 2.jpg, 3.jpg, 4.jpg there, or any names and run python3 make-gallery.py.
+  These 4 are NOT part of the Gallery page.
+
+GALLERY PAGE: two folders. Everything else goes here.
+  images/gallery/tyre/   photos of tyres (any file names)
+  images/gallery/car/    photos of cars (any file names)
+  The Gallery page mixes both folders in random order and reshuffles on every refresh, so visitors see tyre and car photos equally.
+  Then run:  python3 make-gallery.py   (Cloudflare Pages runs it for you if the build command is set; see README.md)
+  Or just name them 1.jpg, 2.jpg, 3.jpg ... inside each folder and skip the step.
+  For the best balance keep both folders about the same size.
+
+=== NEW IN THIS UPDATE: files the redesign is waiting for ===
+Drop these into the folders below. Every spot falls back to a clean placeholder until the file exists.
+
+images/brands/continental.svg (or .png)   official Continental logo
+images/brands/jk-tyre.svg (or .png)       official JK Tyre logo
+images/brands/bridgestone.svg (or .png)   official Bridgestone logo
+   Until then the logo tiles show the brand name as plain text.
+images/about/ashish-kundan.jpg            portrait of Ashish Kundan (4:5, face in upper half)
+images/about/raman-yadav.jpg              portrait of Raman Yadav, senior technician (4:5, face in upper half)
+images/products/<slug>.jpg                product photo, one per Continental tyre
+images/products/<slug>-tread.jpg          tread photo, one per tyre (an illustration shows until then)
+images/services/alignment.jpg, road-force.jpg, balancing.jpg, nitrogen.jpg, fitting.jpg   workshop showcase
+images/branches/kanke.jpg, jail.jpg, bit-more.jpg   branch photos
+images/hero.jpg                           cinematic homepage hero background
+
+images/about/ashish-kundan.jpg is also used for the proprietor on the home page (same file, one upload).
